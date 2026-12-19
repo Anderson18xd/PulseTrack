@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   ci-terraform:
-    name: Calidad, Seguridad y Plan (platform_ops)
+    name: Calidad, Seguridad y Plan (dev)
     runs-on: ubuntu-latest
 
     steps:
