@@ -36,6 +36,28 @@ jobs:
           scan-ref: './infra/envs/dev'
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
+          
+      - name: Diagnóstico completo OIDC vs AWS
+        env:
+          ROLE_ARN: ${{ secrets.OIDC }}
+        run: |
+          echo "=== 1. Verificando ARN configurado en Secret ==="
+          echo "Role Name: $(echo $ROLE_ARN | awk -F'/' '{print $NF}')"
+          echo "Account ID en ARN: $(echo $ROLE_ARN | cut -d':' -f5)"
+
+          echo "=== 2. Extrayendo claims del Token OIDC de GitHub ==="
+          RAW_TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://amazonaws.com" | jq -r '.value')
+          PAYLOAD=$(echo "$RAW_TOKEN" | cut -d '.' -f 2 | tr '_-' '/+' | awk '{ while (length($0) % 4 != 0) $0 = $0 "="; print }' | base64 -d)
+
+          echo "iss: $(echo "$PAYLOAD" | jq -r '.iss')"
+          echo "aud: $(echo "$PAYLOAD" | jq -r '.aud')"
+          echo "sub: $(echo "$PAYLOAD" | jq -r '.sub')"
+
+          echo "=== 3. Probando AssumeRole directo con AWS CLI ==="
+          aws sts assume-role-with-web-identity \
+            --role-arn "$ROLE_ARN" \
+            --role-session-name "debug-oidc" \
+            --web-identity-token "$RAW_TOKEN"
 
       - name: Autenticar en AWS con OIDC
         uses: aws-actions/configure-aws-credentials@v4
