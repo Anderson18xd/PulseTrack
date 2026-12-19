@@ -1,0 +1,44 @@
+name: Terraform CD (Despliegue a AWS)
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'dev/**'
+      - 'modules/**'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: terraform-dev-serverless
+  cancel-in-progress: false
+
+jobs:
+  desplegar-aws:
+    name: Terraform Apply (dev)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Instalar Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Autenticar en AWS con OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.OIDC }}
+          aws-region: us-east-1 
+
+      - name: Terraform Init y Apply (dev)
+        working-directory: ./dev
+        env:
+          TF_VAR_project: pulsetrack
+          TF_VAR_environment: dev
+        run: |
+          terraform init -input=false
+          terraform apply -input=false -auto-approve -no-color

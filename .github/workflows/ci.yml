@@ -4,8 +4,10 @@ on:
   pull_request:
     branches: [ "main" ]
     paths:
-      - 'dev/**'
+      - 'infra/envs/dev/**'
       - 'infra/modules/**'
+      - 'infra/bootstrap/**'
+      - '.github/workflows/**'
 
 permissions:
   id-token: write
@@ -14,7 +16,7 @@ permissions:
 
 jobs:
   ci-terraform:
-    name: Calidad, Seguridad y Plan (platform_ops)
+    name: Calidad, Seguridad y Plan (dev)
     runs-on: ubuntu-latest
 
     steps:
@@ -31,7 +33,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'config'
-          scan-ref: './envs/platform_ops'
+          scan-ref: './infra/envs/dev'
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
 
@@ -42,14 +44,14 @@ jobs:
           aws-region: us-east-1
 
       - name: Terraform Init y Validate
-        working-directory: ./dev
+        working-directory: ./infra/envs/dev
         run: |
           terraform init -input=false
           terraform validate
 
       - name: Terraform Plan
         id: plan
-        working-directory: ./dev
+        working-directory: ./infra/envs/dev
         continue-on-error: false
         env:
           TF_VAR_environment: dev
