@@ -23,8 +23,8 @@ data "aws_iam_policy_document" "trust" {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:Anderson18xd/PulseTrack:ref:refs/heads/main",
-        "repo:Anderson18xd/PulseTrack:pull_request"
+        "repo:Anderson18xd@189569606/Improving_skills@1484041451:ref:refs/heads/main",
+        "repo:Anderson18xd@189569606/Improving_skills@1484041451:pull_request"
       ]
     }
   }
