@@ -1,5 +1,5 @@
 module "oidc" {
-  source = "../../infra/modules/oidc"
+  source = "../../modules/oidc"
   project = var.project
   environment = var.environment
 }
