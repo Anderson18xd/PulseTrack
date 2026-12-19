@@ -21,7 +21,7 @@ data "aws_iam_policy_document" "trust" {
 
     condition {
       test     = "StringLike"
-      variable = "https://githubusercontent.com:sub"
+      variable = "token.actions.githubusercontent.com:sub"
       values = [
         "repo:Anderson18xd*/PulseTrack*:pull_request",
         "repo:Anderson18xd*/PulseTrack*:ref:refs/heads/main"
@@ -29,6 +29,7 @@ data "aws_iam_policy_document" "trust" {
     }
   }
 }
+
 data "aws_iam_policy_document" "github_actions_permissions" {
   statement {
     sid    = "TerraformStateBucket"
