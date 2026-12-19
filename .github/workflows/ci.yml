@@ -4,8 +4,10 @@ on:
   pull_request:
     branches: [ "main" ]
     paths:
-      - 'dev/**'
+      - 'infra/envs/dev/**'
       - 'infra/modules/**'
+      - 'infra/bootstrap/**'
+      - '.github/workflows/**'
 
 permissions:
   id-token: write
