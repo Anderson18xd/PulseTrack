@@ -23,13 +23,13 @@ data "aws_iam_policy_document" "trust" {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:Anderson18xd@189569606/PulseTrack@1502685180:ref:refs/heads/main",
-        "repo:Anderson18xd@189569606/PulseTrack@1502685180:pull_request"
+        "repo:Anderson18xd*/PulseTrack*:pull_request",
+        "repo:Anderson18xd*/PulseTrack*:ref:refs/heads/main"
       ]
     }
-
   }
 }
+
 data "aws_iam_policy_document" "github_actions_permissions" {
   statement {
     sid    = "TerraformStateBucket"
@@ -56,7 +56,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
   }
 
   statement {
-    sid    = "TerraformPlanReadOnly"
+    sid    = "PlanReadOnly"
     effect = "Allow"
     actions = [
       "ec2:Describe*",

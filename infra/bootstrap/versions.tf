@@ -8,7 +8,7 @@ terraform {
   }
   backend "s3" {
     bucket       = "aws-bucket-ander-tfstate-11-2026"
-    key          = "pulsetrack/global/terraform.tfstate"
+    key          = "pulsetrack/bootstrap/terraform.tfstate"
     region       = "us-east-1"
     use_lockfile = true
     encrypt      = true
