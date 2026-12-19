@@ -33,7 +33,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'config'
-          scan-ref: './envs/platform_ops'
+          scan-ref: './envs/dev'
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
 
