@@ -32,6 +32,6 @@ data "aws_iam_policy_document" "trust" {
 }
 
 resource "aws_iam_role" "github_actions" {
-  name               = "github-actions-${var.project}-${var.environment}"
+  name               = "actions-${var.project}-${var.environment}"
   assume_role_policy = data.aws_iam_policy_document.trust.json
 }
