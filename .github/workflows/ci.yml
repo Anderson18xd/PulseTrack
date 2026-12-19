@@ -1,0 +1,77 @@
+name: Terraform CI (Validación, Seguridad y Plan)
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'dev/**'
+      - 'infra/modules/**'
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write 
+
+jobs:
+  ci-terraform:
+    name: Calidad, Seguridad y Plan (platform_ops)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Instalar Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Verificar formato (fmt)
+        run: terraform fmt -check -recursive
+
+      - name: Escaneo de seguridad (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'config'
+          scan-ref: './envs/platform_ops'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+
+      - name: Autenticar en AWS con OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.OIDC }}
+          aws-region: us-east-1
+
+      - name: Terraform Init y Validate
+        working-directory: ./dev
+        run: |
+          terraform init -input=false
+          terraform validate
+
+      - name: Terraform Plan
+        id: plan
+        working-directory: ./dev
+        continue-on-error: false
+        env:
+          TF_VAR_environment: dev
+          TF_VAR_project: pulsetrack
+        run: terraform plan -input=false -no-color
+
+      - name: Comentar resultado del Plan en el PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const output = `#### Terraform Plan 📖 \`${{ steps.plan.outcome }}\`
+            <details><summary>Ver detalle del Plan</summary>
+
+            \`\`\`terraform
+            ${{ steps.plan.outputs.stdout }}
+            \`\`\`
+
+            </details>`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: output
+            });
