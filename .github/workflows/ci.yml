@@ -44,14 +44,14 @@ jobs:
           aws-region: us-east-1
 
       - name: Terraform Init y Validate
-        working-directory: ./dev
+        working-directory: ./infra/envs/dev
         run: |
           terraform init -input=false
           terraform validate
 
       - name: Terraform Plan
         id: plan
-        working-directory: ./dev
+        working-directory: ./infra/envs/dev
         continue-on-error: false
         env:
           TF_VAR_environment: dev
