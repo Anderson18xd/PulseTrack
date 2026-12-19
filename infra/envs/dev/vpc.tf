@@ -19,7 +19,7 @@ module "vpc" {
   enable_vpn_gateway   = true
   enable_dns_hostnames = true
   enable_dns_support   = true
-  
+
   tags = {
     Project     = var.project
     ManagedBy   = "terraform"
