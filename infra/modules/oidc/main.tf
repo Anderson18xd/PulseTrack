@@ -30,6 +30,50 @@ data "aws_iam_policy_document" "trust" {
 
   }
 }
+data "aws_iam_policy_document" "github_actions_permissions" {
+  statement {
+    sid    = "TerraformStateBucket"
+    effect = "Allow"
+    actions = [
+      "s3:ListBucket"
+    ]
+    resources = [
+      "arn:aws:s3:::aws-bucket-ander-tfstate-11-2026"
+    ]
+  }
+
+  statement {
+    sid    = "TerraformStateObjects"
+    effect = "Allow"
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject"
+    ]
+    resources = [
+      "arn:aws:s3:::aws-bucket-ander-tfstate-11-2026/pulsetrack/*"
+    ]
+  }
+
+  statement {
+    sid    = "TerraformPlanReadOnly"
+    effect = "Allow"
+    actions = [
+      "ec2:Describe*",
+      "iam:Get*",
+      "iam:List*",
+      "s3:Get*",
+      "s3:List*"
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "github_actions" {
+  name   = "terraform-ci-permissions"
+  role   = aws_iam_role.github_actions.id
+  policy = data.aws_iam_policy_document.github_actions_permissions.json
+}
 
 resource "aws_iam_role" "github_actions" {
   name               = "actions-${var.project}-${var.environment}"
