@@ -56,7 +56,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
   }
 
   statement {
-    sid    = "TerraformPlanReadOnly"
+    sid    = "PlanReadOnly"
     effect = "Allow"
     actions = [
       "ec2:Describe*",
