@@ -15,6 +15,6 @@ COPY --chown=appuser:appuser . .
 
 EXPOSE 8000
 
-USER no-root
+USER appuser
 
 CMD [ "gunicorn", "--bind", "0.0.0.0:8000" , "app:app" ]
