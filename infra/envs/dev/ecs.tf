@@ -6,7 +6,7 @@ data "aws_iam_policy_document" "ecs_task_exec_trust" {
 
     principals {
       type        = "Service"
-      identifiers = ["https://amazonaws.com"]
+      identifiers = ["ecs-tasks.amazonaws.com"]
     }
   }
 }
