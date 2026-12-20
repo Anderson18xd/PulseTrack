@@ -35,7 +35,7 @@ jobs:
           aws-region: us-east-1 
 
       - name: Terraform Init y Apply (dev)
-        working-directory: ./dev
+        working-directory: ./infra/envs/dev
         env:
           TF_VAR_project: pulsetrack
           TF_VAR_environment: dev
