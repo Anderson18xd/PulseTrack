@@ -1,0 +1,139 @@
+data "aws_iam_policy_document" "ecs_task_exec_trust" {
+  statement {
+    sid     = "ECSTasksTrust"
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["https://amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "ecs_task_exec" {
+  name               = "${var.project}-${var.environment}-ecs-exec-role"
+  assume_role_policy = data.aws_iam_policy_document.ecs_task_exec_trust.json
+}
+
+resource "aws_iam_role_policy_attachment" "ecs_task_exec_base" {
+  role       = aws_iam_role.ecs_task_exec.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+data "aws_iam_policy_document" "ecs_secrets_policy" {
+  statement {
+    sid     = "SsmReadOnly"
+    effect  = "Allow"
+    actions = ["ssm:GetParameters", "ssm:GetParameter"]
+    resources = [
+      module.ssm.arn_ssm
+    ]
+  }
+
+  statement {
+    sid     = "SecretsManagerReadOnly"
+    effect  = "Allow"
+    actions = ["secretsmanager:GetSecretValue"]
+    resources = [
+      module.secretsman.arn_secretsman
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "ecs_secrets" {
+  name   = "ssm-and-secrets-access"
+  role   = aws_iam_role.ecs_task_exec.id
+  policy = data.aws_iam_policy_document.ecs_secrets_policy.json
+}
+
+module "ecs" {
+  source  = "terraform-aws-modules/ecs/aws"
+  version = "7.9.0"
+
+  cluster_name               = "${var.project}-${var.environment}-ecs"
+  cluster_capacity_providers = ["FARGATE", "FARGATE_SPOT"]
+
+  default_capacity_provider_strategy = {
+    FARGATE = {
+      weight = 50
+      base   = 1
+    }
+    FARGATE_SPOT = {
+      weight = 50
+    }
+  }
+
+  services = {
+    ecsdemo-frontend = {
+      cpu           = 512
+      memory        = 1024
+      desired_count = 1
+
+      create_task_exec_iam_role = false
+      task_exec_iam_role_arn    = aws_iam_role.ecs_task_exec.arn
+
+      container_definitions = {
+        ecs-sample = {
+          cpu       = 512
+          memory    = 1024
+          essential = true
+          image     = "${module.ecr.url_ecr}:v1.0.0"
+
+          portMappings = [
+            {
+              name          = "http"
+              containerPort = 8000
+              hostPort      = 8000
+              protocol      = "tcp"
+            }
+          ]
+
+          secrets = [
+            {
+              name      = "APP_ENV"
+              valueFrom = module.ssm.arn_ssm
+            },
+            {
+              name      = "APP_SECRET"
+              valueFrom = module.secretsman.arn_secretsman
+            }
+          ]
+        }
+      }
+
+      load_balancer = {
+        service = {
+          target_group_arn = module.alb.target_groups["app"].arn
+          container_name   = "ecs-sample"
+          container_port   = 8000
+        }
+      }
+
+      subnet_ids = module.vpc.private_subnets
+
+      security_group_ingress_rules = {
+        alb_8000 = {
+          description                  = "Allow traffic on port 8000 only from ALB"
+          from_port                    = 8000
+          to_port                      = 8000
+          ip_protocol                  = "tcp"
+          referenced_security_group_id = module.alb.security_group_id
+        }
+      }
+
+      security_group_egress_rules = {
+        all = {
+          ip_protocol = "-1"
+          cidr_ipv4   = "0.0.0.0/0"
+        }
+      }
+    }
+  }
+
+  tags = {
+    Project     = var.project
+    ManagedBy   = "terraform"
+    Environment = var.environment
+  }
+}
