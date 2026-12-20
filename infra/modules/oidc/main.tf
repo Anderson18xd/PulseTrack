@@ -59,6 +59,10 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     sid    = "PlanReadOnly_"
     effect = "Allow"
     actions = [
+        statement {
+    sid    = "PlanReadOnly"
+    effect = "Allow"
+    actions = [
       "ec2:Describe*",
       "iam:Get*",
       "iam:List*",
@@ -70,6 +74,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
       "ecr:List*",
       "secretsmanager:DescribeSecret",
       "secretsmanager:GetResourcePolicy",
+      "secretsmanager:GetSecretValue",
       "secretsmanager:List*",
       "ssm:GetParameter*",
       "ssm:Describe*",
@@ -80,7 +85,12 @@ data "aws_iam_policy_document" "github_actions_permissions" {
       "ecs:List*",
       "kms:Describe*",
       "kms:Get*",
-      "kms:List*"
+      "kms:List*",
+      "application-autoscaling:Describe*" 
+    ]
+    resources = ["*"]
+  }
+
     ]
     resources = ["*"]
   }
