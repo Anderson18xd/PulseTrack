@@ -78,7 +78,7 @@ module "ecs" {
           cpu       = 512
           memory    = 1024
           essential = true
-          image     = "${module.ecr.url_ecr}:v1.0.0"
+          image     = "${module.ecr.url_ecr}:latest"
 
           portMappings = [
             {
