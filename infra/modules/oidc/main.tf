@@ -63,10 +63,28 @@ data "aws_iam_policy_document" "github_actions_permissions" {
       "iam:Get*",
       "iam:List*",
       "s3:Get*",
-      "s3:List*"
+      "s3:List*",
+      "elasticloadbalancing:Describe*",
+      "ecr:Describe*",
+      "ecr:Get*",
+      "ecr:List*",
+      "secretsmanager:DescribeSecret",
+      "secretsmanager:GetResourcePolicy",
+      "secretsmanager:List*",
+      "ssm:GetParameter*",
+      "ssm:Describe*",
+      "ssm:List*",
+      "logs:Describe*",
+      "logs:List*",
+      "ecs:Describe*",
+      "ecs:List*",
+      "kms:Describe*",
+      "kms:Get*",
+      "kms:List*"
     ]
     resources = ["*"]
   }
+
 }
 
 resource "aws_iam_role_policy" "github_actions" {
