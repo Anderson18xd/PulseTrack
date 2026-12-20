@@ -55,7 +55,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
   }
 
-    statement {
+      statement {
     sid    = "PlanReadOnly"
     effect = "Allow"
     actions = [
@@ -83,7 +83,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
       "kms:Get*",
       "kms:List*",
       "application-autoscaling:Describe*",
-      "application-autoscaling:ListTagsForResource" 
+      "application-autoscaling:ListTagsForResource"
     ]
     resources = ["*"]
   }
