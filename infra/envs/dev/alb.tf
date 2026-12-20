@@ -40,6 +40,10 @@ module "alb" {
       port              = 8000
       target_type       = "ip"
       create_attachment = false
+      health_check = {
+        enabled = true
+        path    = "/health"
+      }
     }
   }
   tags = {
