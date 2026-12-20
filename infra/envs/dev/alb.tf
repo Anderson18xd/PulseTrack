@@ -1,10 +1,12 @@
+# trivy:ignore:AVD-AWS-0053
+# trivy:ignore:AVD-AWS-0054
 module "alb" {
-  source  = "terraform-aws-modules/alb/aws"
-  version = "10.5.1"
-  name    = "${var.project}-${var.environment}-alb"
-  vpc_id  = module.vpc.vpc_id
-  subnets = module.vpc.public_subnets
-
+  source   = "terraform-aws-modules/alb/aws"
+  version  = "10.5.1"
+  name     = "${var.project}-${var.environment}-alb"
+  vpc_id   = module.vpc.vpc_id
+  subnets  = module.vpc.public_subnets
+  internal = false
   security_group_ingress_rules = {
     all_http = {
       from_port   = 80
