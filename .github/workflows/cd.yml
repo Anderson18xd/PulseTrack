@@ -4,8 +4,8 @@ on:
   push:
     branches: [ "main" ]
     paths:
-      - 'dev/**'
-      - 'modules/**'
+      - 'infra/envs/dev/**'
+      - 'infra/modules/**'
   workflow_dispatch:
 
 permissions:
