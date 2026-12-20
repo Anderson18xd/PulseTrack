@@ -82,7 +82,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
       "kms:Describe*",
       "kms:Get*",
       "kms:List*",
-      "application-autoscaling:Describe*" 
+      "application-autoscaling:Describe*"
     ]
     resources = ["*"]
   }
