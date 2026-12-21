@@ -85,7 +85,7 @@ module "ecs" {
               protocol      = "tcp"
             }
           ]
-
+          environment = [{ name = "TMPDIR", value = "/dev/shm" }]
           secrets = [
             {
               name      = "APP_ENV"
