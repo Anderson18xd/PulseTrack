@@ -59,9 +59,6 @@ module "ecs" {
       weight = 50
       base   = 1
     }
-    FARGATE_SPOT = {
-      weight = 50
-    }
   }
 
   services = {
