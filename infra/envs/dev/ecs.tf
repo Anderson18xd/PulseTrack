@@ -52,15 +52,12 @@ module "ecs" {
   version = "7.9.0"
 
   cluster_name               = "${var.project}-${var.environment}-ecs"
-  cluster_capacity_providers = ["FARGATE", "FARGATE_SPOT"]
+  cluster_capacity_providers = ["FARGATE"]
 
   default_capacity_provider_strategy = {
     FARGATE = {
       weight = 50
       base   = 1
-    }
-    FARGATE_SPOT = {
-      weight = 50
     }
   }
 
@@ -88,7 +85,7 @@ module "ecs" {
               protocol      = "tcp"
             }
           ]
-
+          environment = [{ name = "TMPDIR", value = "/dev/shm" }]
           secrets = [
             {
               name      = "APP_ENV"
