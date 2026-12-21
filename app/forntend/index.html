@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>PulseTrack</title></head>
+<body style="font-family: sans-serif; max-width: 600px; margin: 40px auto;">
+  <h1>PulseTrack Dashboard</h1>
+  <button onclick="sendEvent()">Crear Evento (DynamoDB)</button>
+  <button onclick="uploadFile()">Subir Archivo (S3 → SQS → Lambda)</button>
+  <button onclick="loadEvents()">Recargar Lista</button>
+  <pre id="out">Esperando acción...</pre>
+  <script>
+    const API = "http://http://pulsetrack-dev-alb-911926518.us-east-1.elb.amazonaws.com";
+    async function sendEvent() {
+      const r = await fetch(`${API}/events`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message: "Click desde CloudFront"}) });
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function uploadFile() {
+      const r = await fetch(`${API}/upload`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({content: "hola desde web"}) });
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function loadEvents() {
+      const r = await fetch(`${API}/events`);
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+  </script>
+</body>
+</html>
