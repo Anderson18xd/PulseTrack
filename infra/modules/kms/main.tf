@@ -1,8 +1,8 @@
 data "aws_caller_identity" "current" {}
 
 resource "aws_kms_key" "kms" {
-  description         = "Symmetric encryption KMS key"
-  enable_key_rotation = true
+  description             = "Symmetric encryption KMS key"
+  enable_key_rotation     = true
   deletion_window_in_days = 20
 
   policy = jsonencode({
