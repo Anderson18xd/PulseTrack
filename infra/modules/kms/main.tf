@@ -47,8 +47,8 @@ resource "aws_kms_key" "kms" {
         Principal = {
           Service = [
             "s3.amazonaws.com",
-            "https://amazonaws.com",
-            "https://amazonaws.com"
+            "events.amazonaws.com",
+            "sns.amazonaws.com"
           ]
         }
         Action = [
