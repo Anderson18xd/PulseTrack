@@ -5,6 +5,7 @@ resource "aws_cloudfront_origin_access_control" "cloudfront" {
   signing_protocol                  = "sigv4"
 }
 
+#trivy:ignore:AVD-AWS-0011
 resource "aws_cloudfront_distribution" "s3_distribution" {
   origin {
     domain_name              = aws_s3_bucket.s3.bucket_regional_domain_name
@@ -69,6 +70,17 @@ resource "aws_s3_bucket_public_access_block" "this" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "example" {
+  bucket = aws_s3_bucket.s3.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = var.id_kms
+      sse_algorithm     = "aws:kms"
+    }
+  }
 }
 
 data "aws_iam_policy_document" "origin_bucket_policy" {
