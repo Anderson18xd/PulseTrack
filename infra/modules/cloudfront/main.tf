@@ -113,3 +113,34 @@ resource "aws_s3_bucket_policy" "b" {
   bucket = aws_s3_bucket.s3.bucket
   policy = data.aws_iam_policy_document.origin_bucket_policy.json
 }
+
+resource "aws_s3_bucket" "s3_" {
+  bucket = "${var.project}-${var.environment}-s3-uploads"
+
+  tags = {
+    Project     = var.project
+    ManagedBy   = "terraform"
+    Environment = var.environment
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "this_" {
+  bucket = aws_s3_bucket.s3_.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "encryption" {
+  bucket = aws_s3_bucket.s3_.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = var.id_kms
+      sse_algorithm     = "aws:kms"
+    }
+  }
+}
+
