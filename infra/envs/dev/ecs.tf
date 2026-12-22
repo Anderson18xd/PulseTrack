@@ -1,4 +1,4 @@
-data "aws_iam_policy_document" "ecs_task_exec_trust" {
+data "aws_iam_policy_document" "ecs_tasks_trust" {
   statement {
     sid     = "ECSTasksTrust"
     effect  = "Allow"
@@ -13,7 +13,7 @@ data "aws_iam_policy_document" "ecs_task_exec_trust" {
 
 resource "aws_iam_role" "ecs_task_exec" {
   name               = "${var.project}-${var.environment}-ecs-exec-role"
-  assume_role_policy = data.aws_iam_policy_document.ecs_task_exec_trust.json
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_task_exec_base" {
@@ -47,6 +47,39 @@ resource "aws_iam_role_policy" "ecs_secrets" {
   policy = data.aws_iam_policy_document.ecs_secrets_policy.json
 }
 
+resource "aws_iam_role" "ecs_task" {
+  name               = "${var.project}-${var.environment}-ecs-task-role"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
+}
+
+data "aws_iam_policy_document" "ecs_task_policy" {
+  statement {
+    sid     = "DynamoDBOnlyPutScan"
+    effect  = "Allow"
+    actions = ["dynamodb:PutItem", "dynamodb:Scan"]
+    resources = [
+      module.dynamodb_table.dynamodb_table_arn
+    ]
+  }
+
+  statement {
+    sid     = "S3OnlyPut"
+    effect  = "Allow"
+    actions = ["s3:PutObject"]
+    resources = [
+      "${module.cloudfront.arn_s3_upload}/*"
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "ecs_task_policy" {
+  name   = "dynamodb-and-s3-access"
+  role   = aws_iam_role.ecs_task.id
+  policy = data.aws_iam_policy_document.ecs_task_policy.json
+}
+
+data "aws_region" "region" {}
+
 module "ecs" {
   source  = "terraform-aws-modules/ecs/aws"
   version = "7.9.0"
@@ -63,9 +96,11 @@ module "ecs" {
 
   services = {
     ecsdemo-frontend = {
-      cpu           = 512
-      memory        = 1024
-      desired_count = 1
+      create_tasks_iam_role = false
+      tasks_iam_role_arn    = aws_iam_role.ecs_task_exec.arn
+      cpu                   = 512
+      memory                = 1024
+      desired_count         = 1
 
       create_task_exec_iam_role = false
       task_exec_iam_role_arn    = aws_iam_role.ecs_task_exec.arn
@@ -85,7 +120,12 @@ module "ecs" {
               protocol      = "tcp"
             }
           ]
-          environment = [{ name = "TMPDIR", value = "/dev/shm" }]
+          environment = [
+            { name = "TMPDIR", value = "/dev/shm" },
+            { name = "DYNAMODB_TABLE", value = module.dynamodb_table.dynamodb_table_id },
+            { name = "UPLOAD_BUCKET", value = module.cloudfront.id_s3_upload },
+            { name = "AWS_REGION", value = data.aws_region.region.region }
+          ]
           secrets = [
             {
               name      = "APP_ENV"

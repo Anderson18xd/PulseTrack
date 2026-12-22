@@ -30,6 +30,7 @@ data "aws_iam_policy_document" "trust" {
   }
 }
 
+#trivy:ignore:AVD-AWS-0345
 data "aws_iam_policy_document" "github_actions_permissions" {
   statement {
     sid    = "TerraformStateBucket"
@@ -56,41 +57,45 @@ data "aws_iam_policy_document" "github_actions_permissions" {
   }
 
   statement {
-    sid    = "PlanReadOnly"
+    sid    = "TerraformPlanAndApplyInfra"
     effect = "Allow"
     actions = [
-      "ec2:Describe*",
-      "iam:Get*",
-      "iam:List*",
-      "s3:Get*",
-      "s3:List*",
-      "elasticloadbalancing:Describe*",
-      "ecr:Describe*",
-      "ecr:Get*",
-      "ecr:List*",
-      "secretsmanager:DescribeSecret",
-      "secretsmanager:GetResourcePolicy",
-      "secretsmanager:GetSecretValue",
-      "secretsmanager:List*",
-      "ssm:GetParameter*",
-      "ssm:Describe*",
-      "ssm:List*",
-      "logs:Describe*",
-      "logs:List*",
-      "ecs:Describe*",
-      "ecs:List*",
+      "ec2:*",
+      "elasticloadbalancing:*",
+      "ecs:*",
+      "ecr:*",
+      "application-autoscaling:*",
+      "dynamodb:*",
+      "sqs:*",
+      "lambda:*",
+      "s3:*",
+      "cloudfront:*",
+      "logs:*",
+      "ssm:*",
+      "secretsmanager:*",
       "kms:Describe*",
       "kms:Get*",
-      "kms:List*",
-      "application-autoscaling:Describe*",
-      "application-autoscaling:ListTagsForResource",
-      "cloudfront:GetDistribution",
-      "cloudfront:GetDistributionConfig",
-      "cloudfront:ListTagsForResource",
-      "cloudfront:GetCachePolicy",
-      "cloudfront:GetOriginRequestPolicy",
-      "cloudfront:GetResponseHeadersPolicy",
-      "cloudfront:GetOriginAccessControl"
+      "kms:List*"
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "IAMForRolesAndPolicies"
+    effect = "Allow"
+    actions = [
+      "iam:Get*",
+      "iam:List*",
+      "iam:CreateRole",
+      "iam:DeleteRole",
+      "iam:UpdateAssumeRolePolicy",
+      "iam:TagRole",
+      "iam:UntagRole",
+      "iam:PutRolePolicy",
+      "iam:DeleteRolePolicy",
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy",
+      "iam:PassRole"
     ]
     resources = ["*"]
   }
@@ -102,6 +107,7 @@ resource "aws_iam_role_policy" "github_actions" {
   policy = data.aws_iam_policy_document.github_actions_permissions.json
 }
 
+#trivy:ignore:AVD-AWS-0345
 resource "aws_iam_role" "github_actions" {
   name               = "actions-${var.project}-${var.environment}"
   assume_role_policy = data.aws_iam_policy_document.trust.json

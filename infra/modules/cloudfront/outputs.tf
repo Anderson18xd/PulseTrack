@@ -13,3 +13,11 @@ output "arn_cloudfront" {
 output "id_cloudfront" {
   value = aws_cloudfront_distribution.s3_distribution.id
 }
+
+output "arn_s3_upload" {
+  value = aws_s3_bucket.s3_.arn
+}
+
+output "id_s3_upload" {
+  value = aws_s3_bucket.s3_.id
+}
