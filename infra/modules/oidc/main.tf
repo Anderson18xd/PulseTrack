@@ -84,10 +84,13 @@ data "aws_iam_policy_document" "github_actions_permissions" {
       "kms:List*",
       "application-autoscaling:Describe*",
       "application-autoscaling:ListTagsForResource",
-      "cloudfront:GetOriginAccessControl",
-      "cloudfront:CreateOriginAccessControl",
-      "cloudfront:UpdateOriginAccessControl",
-      "cloudfront:DeleteOriginAccessControl"
+      "cloudfront:GetDistribution",
+      "cloudfront:GetDistributionConfig",
+      "cloudfront:ListTagsForResource",
+      "cloudfront:GetCachePolicy",
+      "cloudfront:GetOriginRequestPolicy",
+      "cloudfront:GetResponseHeadersPolicy",
+      "cloudfront:GetOriginAccessControl"
     ]
     resources = ["*"]
   }
