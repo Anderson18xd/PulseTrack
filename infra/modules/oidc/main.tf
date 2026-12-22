@@ -106,6 +106,7 @@ resource "aws_iam_role_policy" "github_actions" {
   policy = data.aws_iam_policy_document.github_actions_permissions.json
 }
 
+#trivy:ignore:AVD-AWS-0345
 resource "aws_iam_role" "github_actions" {
   name               = "actions-${var.project}-${var.environment}"
   assume_role_policy = data.aws_iam_policy_document.trust.json

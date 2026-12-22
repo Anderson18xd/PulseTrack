@@ -21,3 +21,7 @@ variable "arn_dynamodb" {
 variable "name_dynamodbtable" {
   type = string
 }
+
+variable "id_kms" {
+  type = string
+}

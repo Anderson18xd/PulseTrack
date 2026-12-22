@@ -29,6 +29,7 @@ resource "aws_s3_bucket_notification" "bucket_notification" {
 
 resource "aws_sqs_queue" "terraform_queue" {
   name                      = "${var.project}-${var.environment}-queue"
+  kms_master_key_id         = var.id_kms
   message_retention_seconds = 86400
   receive_wait_time_seconds = 10
   redrive_policy = jsonencode({
@@ -48,7 +49,8 @@ resource "aws_sqs_queue_policy" "policy" {
 }
 
 resource "aws_sqs_queue" "terraform_queue_deadletter" {
-  name = "${var.project}-${var.environment}-deadletter-queue"
+  name              = "${var.project}-${var.environment}-deadletter-queue"
+  kms_master_key_id = var.id_kms
   tags = {
     Project     = var.project
     ManagedBy   = "terraform"
