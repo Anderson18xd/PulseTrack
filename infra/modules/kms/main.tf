@@ -58,6 +58,22 @@ resource "aws_kms_key" "kms" {
           "kms:Decrypt"
         ]
         Resource = "*"
+      },
+      {
+        Sid    = "Allow AWS services to use the key for SQS"
+        Effect = "Allow"
+        Principal = {
+          Service = [
+            "s3.amazonaws.com",
+            "events.amazonaws.com",
+            "sns.amazonaws.com"
+          ]
+        }
+        Action = [
+          "kms:GenerateDataKey*",
+          "kms:Decrypt"
+        ]
+        Resource = "*"
       }
     ]
   })
