@@ -8,7 +8,7 @@
   <button onclick="loadEvents()">Recargar Lista</button>
   <pre id="out">Esperando acción...</pre>
   <script>
-    const API = "http://http://pulsetrack-dev-alb-911926518.us-east-1.elb.amazonaws.com";
+    const API = "http://pulsetrack-dev-alb-911926518.us-east-1.elb.amazonaws.com";
     async function sendEvent() {
       const r = await fetch(`${API}/events`, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message: "Click desde CloudFront"}) });
       document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);

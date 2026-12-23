@@ -1,3 +1,6 @@
+data "aws_region" "region" {
+}
+
 data "aws_iam_policy_document" "ecs_tasks_trust" {
   statement {
     sid     = "ECSTasksTrust"
@@ -47,39 +50,6 @@ resource "aws_iam_role_policy" "ecs_secrets" {
   policy = data.aws_iam_policy_document.ecs_secrets_policy.json
 }
 
-resource "aws_iam_role" "ecs_task" {
-  name               = "${var.project}-${var.environment}-ecs-task-role"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
-}
-
-data "aws_iam_policy_document" "ecs_task_policy" {
-  statement {
-    sid     = "DynamoDBOnlyPutScan"
-    effect  = "Allow"
-    actions = ["dynamodb:PutItem", "dynamodb:Scan"]
-    resources = [
-      module.dynamodb_table.dynamodb_table_arn
-    ]
-  }
-
-  statement {
-    sid     = "S3OnlyPut"
-    effect  = "Allow"
-    actions = ["s3:PutObject"]
-    resources = [
-      "${module.cloudfront.arn_s3_upload}/*"
-    ]
-  }
-}
-
-resource "aws_iam_role_policy" "ecs_task_policy" {
-  name   = "dynamodb-and-s3-access"
-  role   = aws_iam_role.ecs_task.id
-  policy = data.aws_iam_policy_document.ecs_task_policy.json
-}
-
-data "aws_region" "region" {}
-
 module "ecs" {
   source  = "terraform-aws-modules/ecs/aws"
   version = "7.9.0"
@@ -96,11 +66,9 @@ module "ecs" {
 
   services = {
     ecsdemo-frontend = {
-      create_tasks_iam_role = false
-      tasks_iam_role_arn    = aws_iam_role.ecs_task_exec.arn
-      cpu                   = 512
-      memory                = 1024
-      desired_count         = 1
+      cpu           = 512
+      memory        = 1024
+      desired_count = 1
 
       create_task_exec_iam_role = false
       task_exec_iam_role_arn    = aws_iam_role.ecs_task_exec.arn

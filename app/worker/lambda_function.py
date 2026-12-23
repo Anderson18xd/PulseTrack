@@ -7,6 +7,7 @@ dynamodb = boto3.resource("dynamodb")
 TABLE_NAME = os.environ["DYNAMODB_TABLE"]
 
 def lambda_handler(event, context):
+    print(event)
     table = dynamodb.Table(TABLE_NAME)
     for record in event.get("Records", []):
         body = json.loads(record["body"])
