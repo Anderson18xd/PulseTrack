@@ -95,6 +95,12 @@ data "aws_iam_policy_document" "policy" {
     actions   = ["dynamodb:PutItem"]
     resources = [var.arn_dynamodb]
   }
+  statement {
+    sid       = "KMSDecrypt"
+    effect    = "Allow"
+    actions   = ["kms:Decrypt"]
+    resources = [var.arn_kms]
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "attachment" {

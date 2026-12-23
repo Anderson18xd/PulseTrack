@@ -70,6 +70,12 @@ data "aws_iam_policy_document" "ecs_task_policy" {
       "${module.cloudfront.arn_s3_upload}/*"
     ]
   }
+  statement {
+    sid       = "KMSGenerateDataKeyForS3"
+    effect    = "Allow"
+    actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
+    resources = [module.kms.arn_kms]
+  }
 }
 
 resource "aws_iam_role_policy" "ecs_task_policy" {
@@ -97,7 +103,7 @@ module "ecs" {
   services = {
     ecsdemo-frontend = {
       create_tasks_iam_role = false
-      tasks_iam_role_arn    = aws_iam_role.ecs_task_exec.arn
+      tasks_iam_role_arn    = aws_iam_role.ecs_task.arn
       cpu                   = 512
       memory                = 1024
       desired_count         = 1
