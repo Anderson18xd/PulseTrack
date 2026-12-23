@@ -1,3 +1,6 @@
+data "aws_region" "region" {
+}
+
 data "aws_iam_policy_document" "ecs_tasks_trust" {
   statement {
     sid     = "ECSTasksTrust"
