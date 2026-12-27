@@ -40,7 +40,7 @@ resource "aws_cloudwatch_metric_alarm" "alb" {
   threshold           = 5
   alarm_description   = "This metric monitors alb http code"
   alarm_actions       = [aws_sns_topic.topic.arn]
-  treat_missing_data = "notBreaching"
+  treat_missing_data  = "notBreaching"
   dimensions          = { LoadBalancer = var.alb_arn_suffix }
 }
 
@@ -58,7 +58,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         properties = {
           title   = "ECS Service - CPU Utilization (%)"
           view    = "timeSeries"
-          region = data.aws_region.current.region
+          region  = data.aws_region.current.region
           stacked = false
           period  = 60
           stat    = "Average"
@@ -88,7 +88,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         properties = {
           title   = "ALB - Requests vs Target 5XX Errors"
           view    = "timeSeries"
-          region = data.aws_region.current.region
+          region  = data.aws_region.current.region
           stacked = false
           period  = 60
           stat    = "Sum"
