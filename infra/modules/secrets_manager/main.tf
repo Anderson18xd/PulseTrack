@@ -5,7 +5,7 @@ resource "random_password" "app_secret" {
 }
 
 resource "aws_secretsmanager_secret" "secman" {
-  name                    = "${var.project}-${var.environment}-secman"
+  name                    = "${var.project}-${var.environment}-secman-1234"
   description             = "Random password"
   recovery_window_in_days = var.environment == "dev" ? 7 : 0
 }

@@ -50,7 +50,8 @@ resource "aws_kms_key" "kms" {
           Service = [
             "s3.amazonaws.com",
             "events.amazonaws.com",
-            "sns.amazonaws.com"
+            "sns.amazonaws.com",
+            "cloudwatch.amazonaws.com"
           ]
         }
         Action = [

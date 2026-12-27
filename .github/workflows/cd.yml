@@ -1,25 +1,28 @@
-name: Terraform CD (Despliegue a AWS)
+name: Terraform CI (Validación, Seguridad y Plan)
 
 on:
-  push:
+  pull_request:
     branches: [ "main" ]
     paths:
       - 'infra/envs/dev/**'
+      - 'infra/envs/prod/**'
       - 'infra/modules/**'
-  workflow_dispatch:
+      - 'infra/bootstrap/**'
+      - '.github/workflows/**'
 
 permissions:
   id-token: write
   contents: read
-
-concurrency:
-  group: terraform-dev-serverless
-  cancel-in-progress: false
+  pull-requests: write
 
 jobs:
-  desplegar-aws:
-    name: Terraform Apply (dev)
+  ci-terraform:
+    name: Calidad, Seguridad y Plan (${{ matrix.env }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, prod]
 
     steps:
       - name: Checkout del código
@@ -28,17 +31,56 @@ jobs:
       - name: Instalar Terraform
         uses: hashicorp/setup-terraform@v3
 
+      - name: Verificar formato (fmt)
+        run: terraform fmt -check -recursive
+
+      - name: Escaneo de seguridad (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'config'
+          scan-ref: './infra'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+
       - name: Autenticar en AWS con OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.OIDC }}
-          aws-region: us-east-1 
+          aws-region: us-east-1
 
-      - name: Terraform Init y Apply (dev)
-        working-directory: ./infra/envs/dev
-        env:
-          TF_VAR_project: pulsetrack
-          TF_VAR_environment: dev
+      - name: Terraform Init y Validate (${{ matrix.env }})
+        working-directory: ./infra/envs/${{ matrix.env }}
         run: |
           terraform init -input=false
-          terraform apply -input=false -auto-approve -no-color
+          terraform validate
+
+      - name: Terraform Plan (${{ matrix.env }})
+        id: plan
+        working-directory: ./infra/envs/${{ matrix.env }}
+        continue-on-error: false
+        env:
+          TF_VAR_environment: ${{ matrix.env }}
+          TF_VAR_project: pulsetrack
+          TF_VAR_email: ${{ secrets.EMAIL }}
+        run: terraform plan -input=false -no-color
+
+      - name: Comentar resultado del Plan en el PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const output = `#### Terraform Plan (${{ matrix.env }}) \`${{ steps.plan.outcome }}\`
+            <details><summary>Ver detalle del Plan</summary>
+
+            \`\`\`terraform
+            ${{ steps.plan.outputs.stdout }}
+            \`\`\`
+
+            </details>`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: output
+            });
