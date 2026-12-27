@@ -56,13 +56,14 @@ jobs:
         env:
           TF_VAR_environment: dev
           TF_VAR_project: pulsetrack
+          TF_VAR_email: ${{ secrets.EMAIL }}
         run: terraform plan -input=false -no-color
 
       - name: Comentar resultado del Plan en el PR
         uses: actions/github-script@v7
         with:
           script: |
-            const output = `#### Terraform Plan 📖 \`${{ steps.plan.outcome }}\`
+            const output = `#### Terraform Plan \`${{ steps.plan.outcome }}\`
             <details><summary>Ver detalle del Plan</summary>
 
             \`\`\`terraform
