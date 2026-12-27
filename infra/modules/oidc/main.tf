@@ -71,13 +71,13 @@ data "aws_iam_policy_document" "github_actions_permissions" {
       "s3:*",
       "cloudfront:*",
       "logs:*",
-      "cloudwatch:*", 
+      "cloudwatch:*",
       "ssm:*",
       "secretsmanager:*",
       "kms:Describe*",
       "kms:Get*",
       "kms:List*",
-      "sns:*" 
+      "sns:*"
     ]
     resources = ["*"]
   }
