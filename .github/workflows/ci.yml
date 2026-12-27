@@ -57,7 +57,7 @@ jobs:
           TF_VAR_environment: dev
           TF_VAR_project: pulsetrack
           TF_VAR_email: ${{ secrets.EMAIL }}
-        run: terraform plan -input=false -no-color -lock false
+        run: terraform plan -input=false -lock false
 
       - name: Comentar resultado del Plan en el PR
         uses: actions/github-script@v7
